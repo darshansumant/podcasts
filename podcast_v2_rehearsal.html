@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1F3864">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>The Rehearsal · Sigmoid</title>
+<style>
+  :root {
+    --navy: #1F3864;
+    --navy-2: #162B4E;
+    --red: #C00000;
+    --red-soft: #F5A9A9;
+    --ink: #1A1A1A;
+    --sub: #4A4A4A;
+    --muted: #8A8A8A;
+    --paper: #FFFFFF;
+    --card: #F7F9FC;
+    --line: #E5E9F2;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--navy);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--paper);
+    min-height: 100vh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--navy);
+    color: white;
+    padding: 28px 22px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::after {
+    content: "";
+    position: absolute; right: -40px; bottom: -40px;
+    width: 140px; height: 140px;
+    background: var(--red);
+    transform: rotate(15deg);
+    opacity: 0.85;
+    border-radius: 6px;
+  }
+  .brand {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: white;
+    margin: 0 0 6px;
+    position: relative; z-index: 2;
+  }
+  .brand-line {
+    width: 24px; height: 3px;
+    background: var(--red);
+    margin-bottom: 22px;
+    position: relative; z-index: 2;
+  }
+  .ep-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    color: #C9D4E6;
+    margin: 0 0 8px;
+    position: relative; z-index: 2;
+  }
+  h1.title {
+    font-family: Georgia, "Cambria", serif;
+    font-size: 32px;
+    line-height: 1.0;
+    font-weight: 700;
+    margin: 0 0 12px;
+    letter-spacing: -0.5px;
+    position: relative; z-index: 2;
+  }
+  .subtitle {
+    font-family: Georgia, "Cambria", serif;
+    font-style: italic;
+    font-size: 14px;
+    color: #C9D4E6;
+    margin: 0 0 18px;
+    line-height: 1.4;
+    position: relative; z-index: 2;
+  }
+  .cast {
+    position: relative; z-index: 2;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .cast-chip {
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 3px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cast-chip.a { background: rgba(255,255,255,0.12); color: #fff; }
+  .cast-chip.b { background: var(--red); color: #fff; }
+  .cast-chip .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #C9D4E6;
+  }
+  .cast-chip.b .dot { background: #fff; }
+  .meta {
+    font-size: 12px;
+    color: #C9D4E6;
+    letter-spacing: 1px;
+    position: relative; z-index: 2;
+  }
+
+  /* PLAYER */
+  .player {
+    background: white;
+    padding: 24px 22px 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .progress {
+    width: 100%;
+    height: 4px;
+    background: var(--line);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--red);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+  .time-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 18px;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+  }
+  .control-btn {
+    background: transparent;
+    border: 0;
+    color: var(--navy);
+    padding: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s;
+  }
+  .control-btn:active { opacity: 0.5; }
+  .control-btn svg { width: 30px; height: 30px; }
+  .play-btn {
+    background: var(--navy);
+    color: white;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(31, 56, 100, 0.35);
+  }
+  .play-btn:active { transform: scale(0.96); }
+  .play-btn svg { width: 28px; height: 28px; }
+
+  .now-playing {
+    text-align: center;
+    margin-top: 18px;
+    padding: 0 8px;
+  }
+  .speaker-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 3px;
+    margin-bottom: 8px;
+    transition: all 0.25s ease;
+  }
+  .speaker-badge.a {
+    background: var(--navy);
+    color: white;
+  }
+  .speaker-badge.b {
+    background: var(--red);
+    color: white;
+  }
+  .speaker-badge.idle {
+    background: var(--card);
+    color: var(--muted);
+  }
+  .speaker-badge .pulse {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: white;
+    animation: pulse 1.5s infinite;
+  }
+  .speaker-badge.idle .pulse {
+    background: var(--muted);
+    animation: none;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  .np-chapter {
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 0 0 4px;
+  }
+  .np-title {
+    font-family: Georgia, "Cambria", serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0;
+  }
+
+  /* SETTINGS */
+  .settings {
+    padding: 16px 22px;
+    background: var(--card);
+    border-bottom: 1px solid var(--line);
+  }
+  .settings-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .settings-row:last-child { margin-bottom: 0; }
+  .setting {
+    flex: 1;
+    min-width: 0;
+  }
+  .setting label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .setting label .swatch {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .setting label .swatch.a { background: var(--navy); }
+  .setting label .swatch.b { background: var(--red); }
+  .setting select {
+    width: 100%;
+    padding: 8px 10px;
+    font-size: 12px;
+    border: 1px solid var(--line);
+    background: white;
+    border-radius: 6px;
+    color: var(--ink);
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292%22%20height%3D%22292%22%3E%3Cpath%20fill%3D%22%231F3864%22%20d%3D%22M146%20208L4%2068h284z%22%2F%3E%3C%2Fsvg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    background-size: 10px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* CHAPTERS */
+  .chapters {
+    padding: 18px 22px 12px;
+  }
+  .ch-header {
+    font-size: 10px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 0 6px;
+  }
+  .ch-header-line {
+    width: 24px; height: 3px;
+    background: var(--red);
+    margin-bottom: 14px;
+  }
+  .chapter {
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .chapter:active { background: var(--card); }
+  .chapter:last-child { border-bottom: 0; }
+  .chapter.active .ch-num { background: var(--red); color: white; }
+  .chapter.active .ch-title { color: var(--navy); }
+  .ch-num {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--card);
+    color: var(--navy);
+    font-weight: 700;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Georgia, serif;
+  }
+  .ch-body { flex: 1; }
+  .ch-title {
+    font-family: Georgia, "Cambria", serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 2px;
+    line-height: 1.3;
+  }
+  .ch-dur {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  /* TRANSCRIPT */
+  details.transcript {
+    padding: 8px 22px 28px;
+    background: white;
+  }
+  details.transcript summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 12px 0;
+    font-size: 11px;
+    letter-spacing: 3px;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  details.transcript summary::-webkit-details-marker { display: none; }
+  details.transcript summary::after {
+    content: "+"; font-size: 16px; font-weight: 700; margin-left: auto;
+    color: var(--red);
+  }
+  details.transcript[open] summary::after { content: "−"; }
+  .transcript-body {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--sub);
+    padding-top: 8px;
+  }
+  .transcript-body h3 {
+    font-family: Georgia, serif;
+    font-size: 14px;
+    color: var(--navy);
+    margin: 22px 0 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+  .trn-turn {
+    margin: 0 0 12px;
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .trn-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    padding-top: 4px;
+  }
+  .trn-label.a { color: var(--navy); }
+  .trn-label.b { color: var(--red); }
+  .trn-text { margin: 0; }
+
+  /* FOOTER */
+  footer.foot {
+    padding: 18px 22px 28px;
+    text-align: center;
+    background: var(--card);
+    font-size: 11px;
+    color: var(--muted);
+    font-style: italic;
+  }
+  footer.foot strong { color: var(--navy); font-style: normal; }
+
+  /* iOS hint */
+  .hint {
+    margin: 14px 22px 0;
+    padding: 10px 12px;
+    background: #FFF4F4;
+    border-left: 3px solid var(--red);
+    font-size: 12px;
+    color: var(--sub);
+    line-height: 1.45;
+    border-radius: 0 4px 4px 0;
+  }
+  .hint strong { color: var(--navy); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="brand">SIGMOID</div>
+    <div class="brand-line"></div>
+    <div class="ep-label">EP · 02  ·  REHEARSAL</div>
+    <h1 class="title">The Rehearsal</h1>
+    <div class="subtitle">A two-host stress-test of the Nick Sbeglia pitch. Hard questions, sharp answers.</div>
+    <div class="cast">
+      <div class="cast-chip a"><span class="dot"></span>THE STRATEGIST</div>
+      <div class="cast-chip b"><span class="dot"></span>THE SKEPTIC</div>
+    </div>
+    <div class="meta">RUN TIME ≈ 16 MIN  ·  8 CHAPTERS</div>
+  </header>
+
+  <div class="hint" id="iosHint" style="display:none">
+    <strong>iPhone tip:</strong> tap play once to unlock audio. Voice dropdowns populate after the first tap. Pick two different voices — one for each speaker — for the best effect.
+  </div>
+
+  <!-- PLAYER -->
+  <section class="player">
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="time-row">
+      <span id="curTime">0:00</span>
+      <span id="totTime">~16:00</span>
+    </div>
+    <div class="controls">
+      <button class="control-btn" id="prevBtn" aria-label="Previous chapter" title="Previous chapter">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+      </button>
+      <button class="control-btn" id="backBtn" aria-label="Restart chapter" title="Restart chapter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/>
+        </svg>
+      </button>
+      <button class="control-btn play-btn" id="playBtn" aria-label="Play / pause">
+        <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        <svg id="pauseIcon" viewBox="0 0 24 24" fill="currentColor" style="display:none"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+      </button>
+      <button class="control-btn" id="fwdBtn" aria-label="Next chapter" title="Next chapter">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M13 17l5-5-5-5"/><path d="M6 17l5-5-5-5"/>
+        </svg>
+      </button>
+      <button class="control-btn" id="nextBtn" aria-label="Next chapter" title="Next chapter">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+      </button>
+    </div>
+    <div class="now-playing">
+      <div id="speakerBadge" class="speaker-badge idle"><span class="pulse"></span><span id="speakerLabel">IDLE</span></div>
+      <div class="np-chapter" id="npChapter">EP 02 · THE REHEARSAL</div>
+      <div class="np-title" id="npTitle">Tap play to begin</div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="settings">
+    <div class="settings-row">
+      <div class="setting">
+        <label for="voiceA"><span class="swatch a"></span>STRATEGIST VOICE</label>
+        <select id="voiceA"></select>
+      </div>
+      <div class="setting">
+        <label for="voiceB"><span class="swatch b"></span>SKEPTIC VOICE</label>
+        <select id="voiceB"></select>
+      </div>
+    </div>
+    <div class="settings-row">
+      <div class="setting">
+        <label for="speedSelect">SPEED</label>
+        <select id="speedSelect">
+          <option value="0.85">0.85×</option>
+          <option value="1" selected>1.0×</option>
+          <option value="1.1">1.1×</option>
+          <option value="1.25">1.25×</option>
+          <option value="1.5">1.5×</option>
+        </select>
+      </div>
+      <div class="setting">
+        <label>&nbsp;</label>
+        <div style="font-size: 11px; color: var(--muted); padding: 8px 10px; line-height: 1.4;">Pick two contrasting voices for the dialogue effect.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAPTERS -->
+  <section class="chapters">
+    <div class="ch-header">CHAPTERS</div>
+    <div class="ch-header-line"></div>
+    <div id="chapterList"></div>
+  </section>
+
+  <!-- TRANSCRIPT -->
+  <details class="transcript">
+    <summary>FULL TRANSCRIPT</summary>
+    <div class="transcript-body" id="transcriptBody"></div>
+  </details>
+
+  <footer class="foot">
+    Prepared by <strong>Sigmoid</strong> · For Darshan · Episode 02 · Confidential
+  </footer>
+</div>
+
+<script>
+(() => {
+  // ============ SCRIPT (two-host conversation) ============
+  // Each chapter has segments. Each segment has a speaker ('A' = Strategist, 'B' = Skeptic) and text.
+  const chapters = [
+    {
+      title: "Cold Open",
+      label: "01 · COLD OPEN",
+      segments: [
+        { sp: 'A', t: "OK. We're nine days out from the Nick Sbeglia meeting. I've been over the deck twice. You've been the resident skeptic on every pitch we've shipped this year. Walk me through what's going to go wrong in that room." },
+        { sp: 'B', t: "I'm not your resident skeptic. I'm just the one who reads the deck the way the buyer reads it." },
+        { sp: 'A', t: "That's exactly what I need. Take fifteen minutes. Punch holes. Make me earn every claim." },
+        { sp: 'B', t: "Fine. Start at the top. Why are we taking this meeting at all?" }
+      ]
+    },
+    {
+      title: "Who is Nick",
+      label: "02 · WHO IS NICK",
+      segments: [
+        { sp: 'A', t: "Because Nick is the rare buyer we get one good shot at every five years. Director of Data Science inside MetLife Internal Audit. Came up through E-Y and Deloitte on the audit side, then crossed over to data science. He's an audit native who can actually evaluate the M-L." },
+        { sp: 'B', t: "So he's basically immune to bullshit from both sides." },
+        { sp: 'A', t: "Exactly. You can't tell him a slick A-I story without him asking how the model handles drift. You can't tell him a slick audit story without him asking how it maps to S-R eleven-seven." },
+        { sp: 'B', t: "OK, but does he buy? Or does he just review? Plenty of senior data science directors don't have budget authority." },
+        { sp: 'A', t: "Fair question. He's a Director, not a V-P, so he doesn't sign a seven-figure check alone. But he sets the analytics agenda for I-A globally. If he wants something, his org wants it. And he has two upward sponsors we've mapped — the Head of I-A, and the Global Risk Management connection through model risk." },
+        { sp: 'B', t: "So we're really pitching three people through one." },
+        { sp: 'A', t: "That's the whole game." }
+      ]
+    },
+    {
+      title: "The Coalition Argument",
+      label: "03 · THE COALITION",
+      segments: [
+        { sp: 'A', t: "Which is why the centerpiece of the pitch is the coalition narrative. Three names — James Knight, Vandana Khanna, Bill Pappas. I want Nick to walk out of that room believing he's the keystone of something already in motion, not a lone wolf asking permission." },
+        { sp: 'B', t: "Hold on. This sounds like name-dropping. Nick is going to think — you've never met James Knight. Don't tell me what James Knight wants." },
+        { sp: 'A', t: "It would be name-dropping if we were claiming relationships we don't have. We're not. We're citing what these people have publicly said and built. Knight literally told an audience that MetLife is past the hype, building scalable Agentic A-I in Finance. That's not us putting words in his mouth. Those are his words, from a public conference." },
+        { sp: 'B', t: "OK so Knight is on record. What's the actual chain of reasoning for Nick?" },
+        { sp: 'A', t: "Three steps. Step one — Knight is building actuarial Agentic A-I in production. Step two — somebody has to assure that A-I. Drift, fairness, regulatory conformity. Step three — that somebody is either Nick, or G-R-M Model Risk, or external. Nick should claim that ground while it's still claimable." },
+        { sp: 'B', t: "But here's my real question. What stops Nick from saying — great point, I'll go talk to Knight directly. I don't need you for that conversation." },
+        { sp: 'A', t: "Two things stop that. One — he doesn't have engineering capacity to actually build the assurance harness. He has analysts and Power Platform, not an MLOps team. Two — even if he gets political buy-in from Knight, he can't execute solo in ninety days. The pitch isn't convince Knight. The pitch is — with Sigmoid as engineering muscle, you go to Knight with a credible plan, not a proposal." },
+        { sp: 'B', t: "That's a tighter version. Make sure that comes through in the room." },
+        { sp: 'A', t: "It will. The other two names — Khanna and Pappas — do different work. Khanna gives us the operating framework, the Confidence Curve. We adopt it verbatim for the ninety-day sprint. That earns Nick credibility with anyone above him who's heard her speak. Pappas owns MetIQ, the platform. Saying we build on MetIQ — not against it — is the single most important sentence in the deck." },
+        { sp: 'B', t: "Why?" },
+        { sp: 'A', t: "Because every consulting firm pitches MetLife by bringing their own stack. Pappas hates that. If we're seen as MetIQ-compatible, we slip past the political tripwire that kills eighty percent of these conversations before they start." }
+      ]
+    },
+    {
+      title: "The Four Plays",
+      label: "04 · THE FOUR PLAYS",
+      segments: [
+        { sp: 'B', t: "Let's talk plays. You're pitching four. That's a lot." },
+        { sp: 'A', t: "It's a portfolio frame. We're saying — here's the full opportunity surface, and here's the one we're proposing to start with." },
+        { sp: 'B', t: "So why those four specifically? Why not three? Why not five? And why lead with Audit-the-A-I? Continuous Controls Monitoring is more familiar territory for Nick. He already does anomaly detection on AML and Claims." },
+        { sp: 'A', t: "Three good challenges. Let me take them in order. Why four — because they represent the four distinct shapes of A-I value for Internal Audit. Assurance over A-I. A-I inside audit workflows. A-I as continuous monitoring. A-I as risk prediction. Cover those four and you've spanned the field. Three would leave a gap. Five would add a play we can't fully defend." },
+        { sp: 'B', t: "And the lead?" },
+        { sp: 'A', t: "I lead with Audit-the-A-I for a strategic reason, not a comfort reason. C-C-M is comfortable for Nick — and that's exactly why it's a bad lead. If we lead with C-C-M, we're a vendor selling Nick something he already knows how to do. We make ourselves replaceable. If we lead with Audit-the-A-I, we're the firm that brings him a beachhead he doesn't yet own, that ties him directly to Knight's funded work, and that puts him on the E-U A-I Act critical path. That's a different category of pitch." },
+        { sp: 'B', t: "I buy that. But Nick will push back. He'll say — I'm not the model risk team. G-R-M owns that." },
+        { sp: 'A', t: "Right. And the answer is that G-R-M owns model risk for traditional models — pricing, mortality, reserves. Nobody yet owns assurance over Agentic A-I, because Agentic A-I is new. There's a year-long window before that boundary gets drawn formally. We're proposing that I-A grabs it." },
+        { sp: 'B', t: "Spicy." },
+        { sp: 'A', t: "Yeah, but defensible. Plays two through four are sequenced in declining political risk. Audit Copilot is exciting but politically harder than C-C-M. A-R-A two-point-oh is lowest political risk because it builds on something Nick already owns." }
+      ]
+    },
+    {
+      title: "The Lighthouse, Pillar by Pillar",
+      label: "05 · THE LIGHTHOUSE",
+      segments: [
+        { sp: 'B', t: "Walk me through the lighthouse pillars. I want to understand if there's actually a there there, or if this is regulatory-flavored hand-waving." },
+        { sp: 'A', t: "Fair. Four pillars. Pillar one — Model and Data Lineage Risk. Concretely — drift detection on inputs and outputs, lineage trace for every actuarial decision, performance degradation alerts. We map this to S-R eleven-seven, which is the Fed's model risk management guidance that every regulated bank and insurer already follows." },
+        { sp: 'B', t: "Stop. Drift detection. Describe one actual test you'd run." },
+        { sp: 'A', t: "OK. For Knight's actuarial Agentic A-I, suppose the agent is generating reserve assumptions. Inputs include mortality tables, interest rates, recent claims data. We instrument the input distribution and run Kolmogorov-Smirnov tests on a rolling thirty-day window against the training distribution. If we see a p-value below threshold, we flag drift. Same on outputs — we benchmark predicted reserves against a holdout statistical baseline. Drift in the residuals triggers a finding." },
+        { sp: 'B', t: "OK that's real. Keep going." },
+        { sp: 'A', t: "Pillar two — Agent Behavior Auditability. This is the new frontier. Decision-trace capture — we log every tool call the agent makes, every intermediate reasoning step, the prompt at each step, the tool response. Step-by-step replay capability so an auditor can deterministically reproduce any agent run. And hallucination probes — adversarial prompts designed to elicit reasoning failures." },
+        { sp: 'B', t: "What if Knight's team is already doing all this in their MLOps?" },
+        { sp: 'A', t: "They're probably doing some. They're not doing it for audit purposes — meaning, structured to produce attestation evidence. The deliverable from I-A isn't a monitoring dashboard. It's an evidence trail a regulator will accept. That's a different artifact, even if the underlying logs are similar." },
+        { sp: 'B', t: "Sharp distinction. Pillar three?" },
+        { sp: 'A', t: "Responsible A-I Alignment. Maps directly to MetLife's published seven Responsible A-I principles. We test fairness across protected segments, downstream-decision explainability, and run prompt-injection and adversarial probes. The novel bit is that we're testing not just the model but the agent's tool-use behavior under adversarial conditions." },
+        { sp: 'B', t: "And the regulatory pillar." },
+        { sp: 'A', t: "Pillar four — Regulatory Readiness. E-U A-I Act high-risk conformity, N-A-I-C Model Bulletin alignment, attestation artifacts for auditors and regulators. This is the urgency lever. The E-U A-I Act is enforcing now. N-A-I-C is in adoption phase. New York D-F-S Circular Letter Seven is operational guidance for insurance companies in New York." },
+        { sp: 'B', t: "What does Nick walk away with? Be specific." },
+        { sp: 'A', t: "Five deliverables. One — a production-grade A-I Assurance Test Harness, code in repo, MetIQ-deployed. Two — a reusable A-I Control Library, meaning every test we write becomes a building block for the next Agentic A-I deployment, so the value compounds. Three — a continuous monitoring dashboard. Four — an executive scorecard, board-ready. Five — audit observation templates with evidence citation hooks, so when Nick's auditors write findings, the evidence is already wired to the test results." },
+        { sp: 'B', t: "That last one is the one I'd press. Auditors write findings in narrative form. If your template makes that easier, that's tangible workflow value." },
+        { sp: 'A', t: "Right. That's the bridge between A-I work and audit work, and it's the most tangible deliverable for Nick's team." }
+      ]
+    },
+    {
+      title: "Why Sigmoid, Really",
+      label: "06 · WHY SIGMOID",
+      segments: [
+        { sp: 'B', t: "Big Four pitches this too. Deloitte has an A-I assurance practice. E-Y has a model risk practice. McKinsey QuantumBlack does this. What's our actual moat?" },
+        { sp: 'A', t: "Three things. One — we ship code, not slides. Big Four delivers PowerPoint with a methodology. We deliver a working test harness in a Git repository, deployable to MetIQ. Two — we're MetIQ-compatible by default. No platform conflict. Big Four can't credibly promise that because they all bring partner stacks. Three — we have cross-industry pattern reuse. Specifically, our Life Sciences work in pharmacovigilance has produced surveillance patterns that map directly to financial fraud and A-I behavior monitoring. Big Four practices are industry-walled." },
+        { sp: 'B', t: "The cross-industry I-P angle is interesting but soft. Nick will ask for evidence." },
+        { sp: 'A', t: "Then we show him. We can walk through a redacted case study of how we built pharmacovigilance signal detection for a tier-one pharma. The architecture is eighty percent transferable." },
+        { sp: 'B', t: "Fine. What about commercial structure? Big Four pitches time and materials. What do we pitch?" },
+        { sp: 'A', t: "Outcome-based pod. Fixed scope, fixed price for the ninety-day sprint. Specific deliverables, specific milestones. If we miss, we eat it. If we hit, we extend." },
+        { sp: 'B', t: "That's a real differentiator. Big Four can't do that without months of legal." }
+      ]
+    },
+    {
+      title: "The Hard Asks",
+      label: "07 · THE HARD ASKS",
+      segments: [
+        { sp: 'B', t: "Now the meeting itself. What if Nick says — love it, but no budget this year?" },
+        { sp: 'A', t: "Two paths. Path one — we offer to run a discovery sprint at our cost. Two weeks, fixed deliverable, no commitment. Path two — we route through Knight's budget. If Knight needs assurance, his team has model-risk-adjacent funding. We don't need to be I-A-funded if we're solving Knight's problem." },
+        { sp: 'B', t: "What if he says — come back in Q-3?" },
+        { sp: 'A', t: "We accept gracefully, then ask one specific question — what milestone do you need to see between now and Q-3 to make the decision easier? That gives us a roadmap to stay in his orbit." },
+        { sp: 'B', t: "What if Knight ghosts? We've built the whole pitch around him being in the room." },
+        { sp: 'A', t: "Then we pivot live. The coalition argument doesn't actually require Knight's personal presence. It requires that his public statements and visible work are real. They are. The pitch still lands. It just loses one specific tactical move at the close." },
+        { sp: 'B', t: "What if Nick asks for a reference?" },
+        { sp: 'A', t: "We have three F-S clients we can offer. Two are under N-D-A but will take a call. One is willing to be named." },
+        { sp: 'B', t: "What if he asks for our pricing model in the meeting?" },
+        { sp: 'A', t: "We don't disclose final pricing. We say — the ninety-day sprint is in the range you'd expect for an outcome-based pod of three senior engineers and a delivery lead. That's enough to qualify or disqualify. Detailed pricing follows the working session." },
+        { sp: 'B', t: "What if he says he wants to see Sigmoid's track record on auditing Agentic A-I specifically — not generic M-L?" },
+        { sp: 'A', t: "Honest answer — we frame it as: we're one of three firms in the world building this practice right now, and Nick has the opportunity to shape it with us. That's the truth. The category is new. Nobody has a five-year track record on auditing Agentic A-I. Anyone who claims they do is lying." },
+        { sp: 'B', t: "That's a strong move actually. Owning the newness instead of faking maturity." }
+      ]
+    },
+    {
+      title: "The Close",
+      label: "08 · THE CLOSE",
+      segments: [
+        { sp: 'B', t: "Last test. Convince me in one minute." },
+        { sp: 'A', t: "Nick has built the analytics foundation inside MetLife Internal Audit. The opportunity in front of him isn't another tool. It's a moment to reposition I-A as the trusted assurance partner for the A-I that Knight and the Finance org are bringing to production right now. Sigmoid brings the engineering muscle to do that in ninety days, built on MetIQ, using Khanna's published framework, structured for handback. Three things stop this from happening on its own — Nick doesn't have an engineering pod, the political timing is right but won't stay open, and nobody is currently positioned to assure Agentic A-I inside MetLife at the necessary depth. We are the partner that closes all three gaps." },
+        { sp: 'B', t: "That'd land. Three things to walk in with — one more time." },
+        { sp: 'A', t: "One. Pitch partnership, not capability. Two. Make the coalition visible — even if Knight isn't physically in the room. Three. Lead with Audit-the-A-I. Earn play one and the rest writes itself." },
+        { sp: 'B', t: "Good luck." },
+        { sp: 'A', t: "That's the brief." }
+      ]
+    }
+  ];
+
+  // ============ STATE ============
+  let currentIdx = 0;
+  let currentSeg = 0;
+  let isPlaying = false;
+  let voicesAll = [];
+  let voiceA = null;
+  let voiceB = null;
+
+  // Estimate duration: word count / 150 wpm
+  function chapterSeconds(ch) {
+    const words = ch.segments.reduce((a, s) => a + s.t.split(/\s+/).length, 0);
+    return Math.round((words / 150) * 60);
+  }
+  const chapterSecs = chapters.map(chapterSeconds);
+  const totalSecs = chapterSecs.reduce((a, b) => a + b, 0);
+  let chapterStart = Date.now();
+
+  // ============ DOM ============
+  const playBtn = document.getElementById("playBtn");
+  const playIcon = document.getElementById("playIcon");
+  const pauseIcon = document.getElementById("pauseIcon");
+  const prevBtn = document.getElementById("prevBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const backBtn = document.getElementById("backBtn");
+  const fwdBtn = document.getElementById("fwdBtn");
+  const voiceASel = document.getElementById("voiceA");
+  const voiceBSel = document.getElementById("voiceB");
+  const speedSelect = document.getElementById("speedSelect");
+  const npTitle = document.getElementById("npTitle");
+  const npChapter = document.getElementById("npChapter");
+  const chapterList = document.getElementById("chapterList");
+  const progressFill = document.getElementById("progressFill");
+  const curTime = document.getElementById("curTime");
+  const totTime = document.getElementById("totTime");
+  const transcriptBody = document.getElementById("transcriptBody");
+  const iosHint = document.getElementById("iosHint");
+  const speakerBadge = document.getElementById("speakerBadge");
+  const speakerLabel = document.getElementById("speakerLabel");
+
+  // iOS hint
+  if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+    iosHint.style.display = "block";
+  }
+
+  // ============ INIT ============
+  function fmt(s) {
+    const m = Math.floor(s / 60);
+    const ss = Math.floor(s % 60).toString().padStart(2, "0");
+    return `${m}:${ss}`;
+  }
+  totTime.textContent = "~" + fmt(totalSecs);
+
+  // Chapter list
+  chapters.forEach((c, i) => {
+    const row = document.createElement("div");
+    row.className = "chapter";
+    row.innerHTML = `
+      <div class="ch-num">${(i + 1).toString().padStart(2, "0")}</div>
+      <div class="ch-body">
+        <div class="ch-title">${c.title}</div>
+        <div class="ch-dur">≈ ${Math.max(1, Math.round(chapterSecs[i]/60))} min · ${c.segments.length} turns</div>
+      </div>
+    `;
+    row.addEventListener("click", () => {
+      stop();
+      currentIdx = i;
+      currentSeg = 0;
+      updateActive();
+      play();
+    });
+    chapterList.appendChild(row);
+  });
+
+  // Transcript
+  chapters.forEach((c, i) => {
+    const h = document.createElement("h3");
+    h.textContent = `${(i + 1).toString().padStart(2, "0")} — ${c.title}`;
+    transcriptBody.appendChild(h);
+    c.segments.forEach(s => {
+      const turn = document.createElement("div");
+      turn.className = "trn-turn";
+      const label = s.sp === 'A' ? 'STRATEGIST' : 'SKEPTIC';
+      turn.innerHTML = `<div class="trn-label ${s.sp.toLowerCase()}">${label}</div><p class="trn-text">${s.t}</p>`;
+      transcriptBody.appendChild(turn);
+    });
+  });
+
+  function updateActive() {
+    document.querySelectorAll(".chapter").forEach((el, i) => {
+      el.classList.toggle("active", i === currentIdx);
+    });
+    npChapter.textContent = chapters[currentIdx].label;
+    npTitle.textContent = isPlaying ? chapters[currentIdx].title : "Tap play to begin";
+  }
+
+  function updateSpeakerBadge(sp) {
+    speakerBadge.classList.remove("a", "b", "idle");
+    if (!sp) {
+      speakerBadge.classList.add("idle");
+      speakerLabel.textContent = isPlaying ? "..." : "IDLE";
+    } else {
+      speakerBadge.classList.add(sp.toLowerCase());
+      speakerLabel.textContent = sp === 'A' ? 'STRATEGIST' : 'SKEPTIC';
+    }
+  }
+
+  // ============ VOICES ============
+  function loadVoices() {
+    voicesAll = window.speechSynthesis.getVoices();
+    const englishVoices = voicesAll.filter(v => v.lang && v.lang.startsWith("en"));
+    const sorted = (englishVoices.length ? englishVoices : voicesAll).slice();
+
+    // Heuristic: prefer enhanced/neural voices
+    sorted.sort((a, b) => {
+      const score = v => {
+        const n = (v.name || "").toLowerCase();
+        let s = 0;
+        if (n.includes("premium") || n.includes("enhanced") || n.includes("neural")) s += 10;
+        if (n.includes("samantha") || n.includes("daniel") || n.includes("karen") || n.includes("alex")) s += 5;
+        if (v.lang === "en-US") s += 3;
+        if (v.lang === "en-GB") s += 2;
+        if (v.localService) s += 1;
+        return s;
+      };
+      return score(b) - score(a);
+    });
+
+    // Populate both dropdowns
+    [voiceASel, voiceBSel].forEach(sel => {
+      sel.innerHTML = "";
+      sorted.forEach((v, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = `${v.name}`;
+        sel.appendChild(opt);
+      });
+    });
+    voiceASel._list = sorted;
+    voiceBSel._list = sorted;
+
+    if (sorted.length) {
+      // Default voice A to first, voice B to a contrasting one if available
+      voiceA = sorted[0];
+      voiceASel.value = "0";
+      // Try to pick a voice for B that sounds different from A
+      // Heuristic: pick a voice with a name suggesting different gender
+      const aName = (voiceA.name || "").toLowerCase();
+      const femaleNames = ["samantha","karen","victoria","tessa","susan","ava","allison","moira","fiona","kate","kathy","veena","zoe","serena","martha","alice"];
+      const maleNames = ["daniel","alex","tom","aaron","fred","lee","oliver","arthur","albert","bruce","ralph","rishi"];
+      const aIsFemale = femaleNames.some(n => aName.includes(n));
+      let bIdx = 1;
+      for (let i = 1; i < sorted.length; i++) {
+        const nm = (sorted[i].name || "").toLowerCase();
+        const iIsFemale = femaleNames.some(n => nm.includes(n));
+        const iIsMale = maleNames.some(n => nm.includes(n));
+        if (aIsFemale && iIsMale) { bIdx = i; break; }
+        if (!aIsFemale && iIsFemale) { bIdx = i; break; }
+      }
+      voiceB = sorted[Math.min(bIdx, sorted.length - 1)];
+      voiceBSel.value = String(Math.min(bIdx, sorted.length - 1));
+    }
+  }
+
+  voiceASel.addEventListener("change", () => {
+    voiceA = (voiceASel._list || [])[parseInt(voiceASel.value, 10)] || null;
+  });
+  voiceBSel.addEventListener("change", () => {
+    voiceB = (voiceBSel._list || [])[parseInt(voiceBSel.value, 10)] || null;
+  });
+
+  if (typeof window.speechSynthesis !== "undefined") {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  } else {
+    npTitle.textContent = "Speech synthesis not supported on this browser.";
+    playBtn.disabled = true;
+  }
+
+  // ============ PLAYBACK ============
+  function speakSegment(chIdx, segIdx) {
+    if (!isPlaying) return;
+    if (chIdx >= chapters.length) {
+      isPlaying = false;
+      updateIcon();
+      npTitle.textContent = "End of brief. Crush it.";
+      updateSpeakerBadge(null);
+      progressFill.style.width = "100%";
+      return;
+    }
+    const ch = chapters[chIdx];
+    if (segIdx >= ch.segments.length) {
+      // Advance chapter
+      currentIdx = chIdx + 1;
+      currentSeg = 0;
+      chapterStart = Date.now();
+      if (currentIdx >= chapters.length) {
+        isPlaying = false;
+        updateIcon();
+        npTitle.textContent = "End of brief. Crush it.";
+        updateSpeakerBadge(null);
+        progressFill.style.width = "100%";
+        return;
+      }
+      updateActive();
+      speakSegment(currentIdx, 0);
+      return;
+    }
+    const seg = ch.segments[segIdx];
+    const voice = (seg.sp === 'A') ? voiceA : voiceB;
+    updateSpeakerBadge(seg.sp);
+    const u = new SpeechSynthesisUtterance(seg.t);
+    if (voice) u.voice = voice;
+    u.rate = parseFloat(speedSelect.value);
+    u.pitch = 1;
+    u.volume = 1;
+    u.onend = () => {
+      if (!isPlaying) return;
+      currentSeg = segIdx + 1;
+      speakSegment(chIdx, segIdx + 1);
+    };
+    u.onerror = (e) => { console.warn("TTS error:", e); };
+    window.speechSynthesis.speak(u);
+  }
+
+  function play() {
+    if (!isPlaying) {
+      isPlaying = true;
+      updateIcon();
+      updateActive();
+      chapterStart = Date.now();
+      speakSegment(currentIdx, currentSeg);
+      tickProgress();
+      // Safari "stuck" workaround
+      keepAlive();
+    }
+  }
+  function pause() {
+    isPlaying = false;
+    updateIcon();
+    updateSpeakerBadge(null);
+    if (window.speechSynthesis.speaking) {
+      window.speechSynthesis.cancel();
+    }
+  }
+  function stop() { pause(); }
+  function updateIcon() {
+    playIcon.style.display = isPlaying ? "none" : "block";
+    pauseIcon.style.display = isPlaying ? "block" : "none";
+  }
+
+  // Safari pause-after-15s workaround: periodically pause/resume
+  function keepAlive() {
+    if (!isPlaying) return;
+    if (window.speechSynthesis.speaking && !window.speechSynthesis.paused) {
+      window.speechSynthesis.pause();
+      window.speechSynthesis.resume();
+    }
+    setTimeout(keepAlive, 10000);
+  }
+
+  playBtn.addEventListener("click", () => {
+    if (isPlaying) pause(); else play();
+  });
+  prevBtn.addEventListener("click", () => {
+    stop();
+    currentIdx = Math.max(0, currentIdx - 1);
+    currentSeg = 0;
+    updateActive();
+    play();
+  });
+  nextBtn.addEventListener("click", () => {
+    stop();
+    currentIdx = Math.min(chapters.length - 1, currentIdx + 1);
+    currentSeg = 0;
+    updateActive();
+    play();
+  });
+  backBtn.addEventListener("click", () => {
+    stop();
+    currentSeg = 0;
+    play();
+  });
+  fwdBtn.addEventListener("click", () => {
+    nextBtn.click();
+  });
+  speedSelect.addEventListener("change", () => {
+    if (isPlaying) { stop(); play(); }
+  });
+
+  // ============ PROGRESS ============
+  function tickProgress() {
+    if (!isPlaying) return;
+    const completedSecs = chapterSecs.slice(0, currentIdx).reduce((a, b) => a + b, 0);
+    const elapsed = (Date.now() - chapterStart) / 1000;
+    const chSec = chapterSecs[currentIdx] || 0;
+    const pos = Math.min(completedSecs + Math.min(elapsed, chSec), totalSecs);
+    progressFill.style.width = (100 * pos / totalSecs) + "%";
+    curTime.textContent = fmt(pos);
+    requestAnimationFrame(tickProgress);
+  }
+
+  updateActive();
+  updateSpeakerBadge(null);
+})();
+</script>
+</body>
+</html>
